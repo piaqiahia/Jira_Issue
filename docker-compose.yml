@@ -31,6 +31,6 @@ services:
       mysql-db:
         condition: service_healthy
     command: tail -f /dev/null  # 保持容器一直运行，方便我们exec进去操作
-
+# test
 volumes:
   mysql-data:
