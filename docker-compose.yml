@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: tester
+      MYSQL_PASSWORD: root123
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  python-tester:
+    build: .                 # ← 使用本地 Dockerfile 构建
+    container_name: python-tester
+    working_dir: /app
+    volumes:
+      - .:/app               # 依然挂载代码，便于热更新
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    command: tail -f /dev/null  # 保持容器一直运行，方便我们exec进去操作
+
+volumes:
+  mysql-data:
